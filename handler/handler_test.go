@@ -13,15 +13,21 @@ import (
 	"github.com/google/uuid"
 )
 
-func routeData(data any, response *httptest.ResponseRecorder, address string, mux http.Handler, method string) {
-	// TODO add an error handler
-	b, _ := json.Marshal(data)
+func routeData(data any, response *httptest.ResponseRecorder, address string, mux http.Handler, method string) error {
+	b, err := json.Marshal(data)
+
+	if err != nil {
+		return err
+	}
+
 	request := httptest.NewRequest(method, address, bytes.NewReader(b))
 	request.Header.Set("Content-Type", "application/json")
 	mux.ServeHTTP(response, request)
+
+	return nil
 }
 
-func routeDataPathValue(response *httptest.ResponseRecorder, address string, mux http.Handler, method string) {
+func routePathValue(response *httptest.ResponseRecorder, address string, mux http.Handler, method string) {
 
 	request := httptest.NewRequest(method, address, nil)
 	mux.ServeHTTP(response, request)
@@ -65,24 +71,73 @@ func TestHandler(t *testing.T) {
 			},
 		}
 
+		workerUpdated := workers[0]
+		workerUpdated.Name = "Mark"
+		workerUpdated.Surname = "Renton"
+
 		// Dummy Post
-		routeData(workers[1], httptest.NewRecorder(), "/worker/", serverRouter, http.MethodPost)
+		if err := routeData(workers[1], httptest.NewRecorder(), "/worker", serverRouter, http.MethodPost); err != nil {
+			t.Fatal(err)
+		}
 
 		// Target Post
-		routeData(workers[0], httptest.NewRecorder(), "/worker/", serverRouter, http.MethodPost)
+		if err := routeData(workers[0], httptest.NewRecorder(), "/worker", serverRouter, http.MethodPost); err != nil {
+			t.Fatal(err)
+		}
 
 		// Target Get
-		response := httptest.NewRecorder()
-		routeDataPathValue(response, fmt.Sprintf("/worker/{%s}", userId), serverRouter, http.MethodGet)
+		res := httptest.NewRecorder()
+		routePathValue(res, fmt.Sprintf("/worker/%s", userId), serverRouter, http.MethodGet)
 
 		var got store.Worker
 
-		json.Unmarshal(response.Body.Bytes(), &got)
+		json.Unmarshal(res.Body.Bytes(), &got)
 
 		want := workers[0]
 
 		if want != got {
 			t.Errorf("want: %+v | got %+v", want, got)
+		}
+
+		// PUT
+
+		res = httptest.NewRecorder()
+
+		routeData(workerUpdated, res, "/worker", serverRouter, http.MethodPut)
+
+		if res.Code != 204 {
+			t.Fatal("Something wrong with Put Method")
+		}
+
+		// GET updated
+
+		res = httptest.NewRecorder()
+		routePathValue(res, fmt.Sprintf("/worker/%s", userId), serverRouter, http.MethodGet)
+
+		json.Unmarshal(res.Body.Bytes(), &got)
+
+		want = workerUpdated
+
+		if want != got {
+			t.Errorf("want: %+v | got %+v", want, got)
+		}
+
+		// DELETE
+
+		res = httptest.NewRecorder()
+		routePathValue(res, fmt.Sprintf("/worker/%s", userId), serverRouter, http.MethodDelete)
+
+		if res.Code != 204 {
+			t.Fatal("DELETE error, code:", res.Code)
+		}
+
+		// GET Deleted
+
+		res = httptest.NewRecorder()
+		routePathValue(res, fmt.Sprintf("/worker/%s", userId), serverRouter, http.MethodGet)
+
+		if res.Code != 404 {
+			t.Fatal("GET Deleted error, code:", res.Code, "| want: 404")
 		}
 
 	})

@@ -73,6 +73,11 @@ func NewRouter(s store.Store) http.Handler {
 			return
 		}
 
+		if err := worker.Validate(); err != nil {
+			http.Error(w, "Incorrect Worker instance", http.StatusBadRequest)
+			return
+		}
+
 		if err := s.UpdateWorker(worker); err != nil {
 
 			if errors.Is(err, store.ErrWorkerAlreadyExists) {
@@ -98,6 +103,11 @@ func NewRouter(s store.Store) http.Handler {
 		decoder := json.NewDecoder(r.Body)
 
 		if err := decoder.Decode(&worker); err != nil {
+			http.Error(w, "Incorrect Worker instance", http.StatusBadRequest)
+			return
+		}
+
+		if err := worker.Validate(); err != nil {
 			http.Error(w, "Incorrect Worker instance", http.StatusBadRequest)
 			return
 		}

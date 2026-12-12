@@ -2,48 +2,29 @@ package main
 
 import (
 	"database/sql"
+	"fmt"
 	"log"
 	"net/http"
+	"os"
 
-	"github.com/google/uuid"
 	_ "github.com/jackc/pgx/v5/stdlib"
+	"github.com/joho/godotenv"
 
 	"github.com/DTrinadcat/crm-workers/handler"
 	"github.com/DTrinadcat/crm-workers/migrations"
 	"github.com/DTrinadcat/crm-workers/store"
 )
 
-// var workerEden = store.Worker{
-// 	ID:               uuid.New(),
-// 	Name:             "Martin",
-// 	Surname:          "Eden",
-// 	Role:             "Writer",
-// 	Office:           "USA, California, Oakland, Niche Avenue, 34",
-// 	Number:           "+12220009542",
-// 	AdditionalNumber: "+13944419844",
-// 	Email:            "martin.eden@example.com",
-// 	Address:          "USA, California, Oakland, Good street, 30, 5",
-// 	IsAdmin:          false,
-// 	Salary:           200_000,
-// }
-
-var workerEdenUpdated = store.Worker{
-	ID:               uuid.MustParse("57347eab-10cb-431b-b685-0fdcdc61bd63"),
-	Name:             "Martin",
-	Surname:          "Eden",
-	Role:             "Ex-Writer",
-	Office:           "USA, California, Oakland, Niche Avenue, 34",
-	Number:           "+12220009542",
-	AdditionalNumber: "+13944419844",
-	Email:            "martin.eden@example.com",
-	Address:          "sea",
-	IsAdmin:          false,
-	Salary:           100_000_000,
-}
-
 func main() {
 
-	dsn := "postgres://admin:secret@localhost:5432/workers?sslmode=disable"
+	if err := godotenv.Load(".env.local"); err != nil {
+		fmt.Println("Wrong .env.local load")
+	}
+
+	DBName, DBUsername, DBPassword := os.Getenv("DB"), os.Getenv("DB_USERNAME"), os.Getenv("DB_PASSWORD")
+
+	dsn := fmt.Sprintf("postgres://%s:%s@localhost:5432/%s?sslmode=disable", DBUsername, DBPassword, DBName)
+
 	db, err := sql.Open("pgx", dsn)
 	if err != nil {
 		log.Fatal(err)
