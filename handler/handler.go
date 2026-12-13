@@ -15,7 +15,7 @@ func NewRouter(s store.Store) http.Handler {
 
 	mux.HandleFunc("GET /workers", func(w http.ResponseWriter, r *http.Request) {
 
-		workers, err := s.GetAllWorkers()
+		workers, err := s.GetAllWorkers(r.Context())
 
 		if err != nil {
 			http.Error(w, err.Error(), http.StatusInternalServerError)
@@ -43,7 +43,7 @@ func NewRouter(s store.Store) http.Handler {
 			return
 		}
 
-		worker, err := s.GetWorkerByID(id)
+		worker, err := s.GetWorkerByID(r.Context(), id)
 
 		if err != nil {
 
@@ -78,7 +78,7 @@ func NewRouter(s store.Store) http.Handler {
 			return
 		}
 
-		if err := s.UpdateWorker(worker); err != nil {
+		if err := s.UpdateWorker(r.Context(), worker); err != nil {
 
 			if errors.Is(err, store.ErrWorkerAlreadyExists) {
 				http.Error(w, store.ErrWorkerAlreadyExists.Error(), http.StatusConflict)
@@ -112,7 +112,7 @@ func NewRouter(s store.Store) http.Handler {
 			return
 		}
 
-		if err := s.AddWorker(worker); err != nil {
+		if err := s.AddWorker(r.Context(), worker); err != nil {
 
 			if errors.Is(err, store.ErrWorkerAlreadyExists) {
 				http.Error(w, store.ErrWorkerAlreadyExists.Error(), http.StatusConflict)
@@ -136,7 +136,7 @@ func NewRouter(s store.Store) http.Handler {
 			return
 		}
 
-		if err := s.DeleteWorker(id); err != nil {
+		if err := s.DeleteWorker(r.Context(), id); err != nil {
 
 			if errors.Is(err, store.ErrMessageNotFindID) {
 				http.Error(w, store.ErrMessageNotFindID.Error(), http.StatusNotFound)

@@ -51,15 +51,17 @@ func checkStoreContract(t *testing.T, newStore func() store.Store) {
 			Salary:           100_000_000,
 		}
 
+		ctx := context.Background()
+
 		// Add
-		if err := s.AddWorker(worker); err != nil {
+		if err := s.AddWorker(ctx, worker); err != nil {
 
 			t.Fatal("Adding error:", err.Error())
 
 		}
 
 		// Get
-		receivedWorker, err := s.GetWorkerByID(worker.ID)
+		receivedWorker, err := s.GetWorkerByID(ctx, worker.ID)
 
 		if err != nil {
 			t.Fatal("Getting error:", err.Error())
@@ -71,13 +73,13 @@ func checkStoreContract(t *testing.T, newStore func() store.Store) {
 
 		// Update
 
-		if err := s.UpdateWorker(workerUpdated); err != nil {
+		if err := s.UpdateWorker(ctx, workerUpdated); err != nil {
 			t.Fatal("Updating error:", err.Error())
 		}
 
 		// Get Updated
 
-		receivedWorker, err = s.GetWorkerByID(worker.ID)
+		receivedWorker, err = s.GetWorkerByID(ctx, worker.ID)
 
 		if err != nil {
 			t.Fatal("Getting error:", err.Error())
@@ -89,13 +91,13 @@ func checkStoreContract(t *testing.T, newStore func() store.Store) {
 
 		// Delete
 
-		if err := s.DeleteWorker(workerUpdated.ID); err != nil {
+		if err := s.DeleteWorker(ctx, workerUpdated.ID); err != nil {
 			t.Fatal("Deleting error:", err.Error())
 		}
 
 		// Get Deleted
 
-		if _, err = s.GetWorkerByID(worker.ID); err != nil {
+		if _, err = s.GetWorkerByID(ctx, worker.ID); err != nil {
 
 			if !errors.Is(err, store.ErrMessageNotFindID) {
 				t.Fatal("Something wrong with deletion", err.Error())
@@ -139,15 +141,17 @@ func checkStoreContract(t *testing.T, newStore func() store.Store) {
 			Salary:           200_000_000,
 		}
 
+		ctx := context.Background()
+
 		// Add
-		if err := s.AddWorker(worker); err != nil {
+		if err := s.AddWorker(ctx, worker); err != nil {
 
 			t.Fatal("Adding error:", err.Error())
 
 		}
 
 		// Add
-		if err := s.AddWorker(worker2); err != nil {
+		if err := s.AddWorker(ctx, worker2); err != nil {
 
 			t.Fatal("Adding error:", err.Error())
 
@@ -156,7 +160,7 @@ func checkStoreContract(t *testing.T, newStore func() store.Store) {
 		// Get All
 		workers := []store.Worker{worker, worker2}
 
-		receivedWorkers, err := s.GetAllWorkers()
+		receivedWorkers, err := s.GetAllWorkers(ctx)
 
 		if err != nil {
 

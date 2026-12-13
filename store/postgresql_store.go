@@ -1,6 +1,7 @@
 package store
 
 import (
+	"context"
 	"database/sql"
 	"errors"
 
@@ -16,9 +17,9 @@ func NewPSQLStore(db *sql.DB) *PSQLStore {
 	return &PSQLStore{db: db}
 }
 
-func (psqlS *PSQLStore) AddWorker(worker Worker) error {
+func (psqlS *PSQLStore) AddWorker(ctx context.Context, worker Worker) error {
 
-	_, err := psqlS.db.Exec("insert into workers (id, name, surname, role, office, number, additional_number, email, address, is_admin, salary) values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11)", worker.ID, worker.Name, worker.Surname, worker.Role, worker.Office, worker.Number, worker.AdditionalNumber, worker.Email, worker.Address, worker.IsAdmin, worker.Salary)
+	_, err := psqlS.db.ExecContext(ctx, "insert into workers (id, name, surname, role, office, number, additional_number, email, address, is_admin, salary) values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11)", worker.ID, worker.Name, worker.Surname, worker.Role, worker.Office, worker.Number, worker.AdditionalNumber, worker.Email, worker.Address, worker.IsAdmin, worker.Salary)
 
 	if err != nil {
 
@@ -36,8 +37,8 @@ func (psqlS *PSQLStore) AddWorker(worker Worker) error {
 
 }
 
-func (psqlS *PSQLStore) DeleteWorker(id uuid.UUID) error {
-	res, err := psqlS.db.Exec("delete from workers where id = $1", id)
+func (psqlS *PSQLStore) DeleteWorker(ctx context.Context, id uuid.UUID) error {
+	res, err := psqlS.db.ExecContext(ctx, "delete from workers where id = $1", id)
 
 	if err != nil {
 		return ErrUnidentifiedDeleting
@@ -56,9 +57,9 @@ func (psqlS *PSQLStore) DeleteWorker(id uuid.UUID) error {
 	return nil
 }
 
-func (psqlS *PSQLStore) GetWorkerByID(id uuid.UUID) (Worker, error) {
+func (psqlS *PSQLStore) GetWorkerByID(ctx context.Context, id uuid.UUID) (Worker, error) {
 
-	result := psqlS.db.QueryRow("select * from workers where id = $1", id)
+	result := psqlS.db.QueryRowContext(ctx, "select * from workers where id = $1", id)
 
 	var worker Worker
 
@@ -76,9 +77,9 @@ func (psqlS *PSQLStore) GetWorkerByID(id uuid.UUID) (Worker, error) {
 
 }
 
-func (psqlS *PSQLStore) UpdateWorker(worker Worker) error {
+func (psqlS *PSQLStore) UpdateWorker(ctx context.Context, worker Worker) error {
 
-	result, err := psqlS.db.Exec("update workers set (name, surname, role, office, number, additional_number, email, address, is_admin, salary) = ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10) where id = $11", worker.Name, worker.Surname, worker.Role, worker.Office, worker.Number, worker.AdditionalNumber, worker.Email, worker.Address, worker.IsAdmin, worker.Salary, worker.ID)
+	result, err := psqlS.db.ExecContext(ctx, "update workers set (name, surname, role, office, number, additional_number, email, address, is_admin, salary) = ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10) where id = $11", worker.Name, worker.Surname, worker.Role, worker.Office, worker.Number, worker.AdditionalNumber, worker.Email, worker.Address, worker.IsAdmin, worker.Salary, worker.ID)
 
 	if err != nil {
 
@@ -104,9 +105,9 @@ func (psqlS *PSQLStore) UpdateWorker(worker Worker) error {
 	return nil
 }
 
-func (psqlS *PSQLStore) GetAllWorkers() ([]Worker, error) {
+func (psqlS *PSQLStore) GetAllWorkers(ctx context.Context) ([]Worker, error) {
 
-	res, err := psqlS.db.Query("select * from workers")
+	res, err := psqlS.db.QueryContext(ctx, "select * from workers")
 
 	if err != nil {
 		return nil, ErrUnidentifiedGetting

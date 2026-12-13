@@ -1,6 +1,7 @@
 package store
 
 import (
+	"context"
 	"slices"
 
 	"github.com/google/uuid"
@@ -12,7 +13,7 @@ func NewMemoryStore() *MemoryStore {
 	return &MemoryStore{}
 }
 
-func (ms *MemoryStore) GetWorkerByID(id uuid.UUID) (Worker, error) {
+func (ms *MemoryStore) GetWorkerByID(ctx context.Context, id uuid.UUID) (Worker, error) {
 	for _, worker := range *ms {
 		if id == worker.ID {
 			return worker, nil
@@ -21,13 +22,13 @@ func (ms *MemoryStore) GetWorkerByID(id uuid.UUID) (Worker, error) {
 	return Worker{}, ErrMessageNotFindID
 }
 
-func (ms *MemoryStore) AddWorker(worker Worker) error {
+func (ms *MemoryStore) AddWorker(ctx context.Context, worker Worker) error {
 	*ms = append(*ms, worker)
 
 	return nil
 }
 
-func (ms *MemoryStore) DeleteWorker(id uuid.UUID) error {
+func (ms *MemoryStore) DeleteWorker(ctx context.Context, id uuid.UUID) error {
 
 	var isDeleted bool
 	*ms = slices.DeleteFunc(*ms, func(worker Worker) bool {
@@ -47,7 +48,7 @@ func (ms *MemoryStore) DeleteWorker(id uuid.UUID) error {
 
 }
 
-func (ms *MemoryStore) UpdateWorker(worker Worker) error {
+func (ms *MemoryStore) UpdateWorker(ctx context.Context, worker Worker) error {
 
 	for i, el := range *ms {
 
@@ -61,6 +62,6 @@ func (ms *MemoryStore) UpdateWorker(worker Worker) error {
 	return ErrMessageNotFindID
 }
 
-func (ms *MemoryStore) GetAllWorkers() ([]Worker, error) {
+func (ms *MemoryStore) GetAllWorkers(ctx context.Context) ([]Worker, error) {
 	return *ms, nil
 }

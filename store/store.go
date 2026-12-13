@@ -1,6 +1,7 @@
 package store
 
 import (
+	"context"
 	"errors"
 	"fmt"
 	"net/mail"
@@ -76,9 +77,9 @@ func (w *Worker) Validate() error {
 }
 
 type Store interface {
-	GetWorkerByID(id uuid.UUID) (Worker, error)
-	AddWorker(worker Worker) error
-	DeleteWorker(id uuid.UUID) error
-	UpdateWorker(worker Worker) error
-	GetAllWorkers() ([]Worker, error)
+	GetWorkerByID(ctx context.Context, id uuid.UUID) (Worker, error)
+	AddWorker(ctx context.Context, worker Worker) error
+	DeleteWorker(ctx context.Context, id uuid.UUID) error
+	UpdateWorker(ctx context.Context, worker Worker) error
+	GetAllWorkers(ctx context.Context) ([]Worker, error)
 }
