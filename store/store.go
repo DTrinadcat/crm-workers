@@ -10,12 +10,12 @@ import (
 	"github.com/google/uuid"
 )
 
-var ErrMessageNotFindID = errors.New("ID not find")
-var ErrWorkerAlreadyExists = errors.New("Workers already exists")
-var ErrUnidentifiedAdding = errors.New("Unidentified creation error")
-var ErrUnidentifiedGetting = errors.New("Unidentified getting error")
-var ErrUnidentifiedDeleting = errors.New("Unidentified deleting error")
-var ErrUnidentifiedUpdating = errors.New("Unidentified updating error")
+var ErrMessageNotFindID = errors.New("worker not found")
+var ErrWorkerAlreadyExists = errors.New("worker already exists")
+var ErrUnidentifiedAdding = errors.New("unexpected creation error")
+var ErrUnidentifiedGetting = errors.New("unexpected getting error")
+var ErrUnidentifiedDeleting = errors.New("unexpected deleting error")
+var ErrUnidentifiedUpdating = errors.New("unexpected updating error")
 
 type Worker struct {
 	ID               uuid.UUID `json:"id"`
