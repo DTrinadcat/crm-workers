@@ -32,6 +32,34 @@ docker compose up -d
 ```bash
 go run ./cmd
 ```
+
+## API Endpoints
+
+| Method | Endpoint | Description | Body | Responses |
+| :--- | :--- | :--- | :--- | :--- |
+| `POST` | `/worker` | Create a new worker | JSON (`Worker`) | `204`, `400`, `409`, `500` |
+| `GET` | `/workers` | Get all workers | - | `200`, `500` |
+| `GET` | `/worker/{id}` | Get a worker by UUID | - | `200`, `400`, `404`, `500` |
+| `PUT` | `/worker` | Update an existing worker | JSON (`Worker`) | `204`, `400`, `404`, `409`, `500` |
+| `DELETE` | `/worker/{id}` | Delete a worker by UUID | - | `204`, `400`, `404`, `500` |
+
+JSON Example:
+```json
+{
+    "id": "57347eab-10cb-431b-b685-0fdcdc61bd63",
+    "name": "Martin",
+    "surname": "Eden",
+    "role": "Ex-Writer",
+    "office": "USA, California, Oakland, Niche Avenue, 34",
+    "number": "+12220009542",
+    "additional_number": "+13944419844",
+    "email": "martin.eden@example.com",
+    "address": "sea",
+    "is_admin": false,
+    "salary": 100000000
+}
+```
+
 ## Additional Information
 ### How can I test the project?
 You can use `go test ./store` for testing store and `go test ./handler` for testing - who would have thought - a handler.
