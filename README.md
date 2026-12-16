@@ -37,5 +37,8 @@ go run ./cmd
 You can use `go test ./store` for testing store and `go test ./handler` for testing - who would have thought - a handler.
 ### How can I test the API?
 You can use Postman for this.
+
+https://github.com/user-attachments/assets/938435e6-c61e-460b-a708-e8198fdd8f56
+
 ### Where might this project be useful to me?
 I don't know - perhaps you might want creating a connection with your frontend? 乁(ツ)ㄏ
