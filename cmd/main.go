@@ -32,7 +32,7 @@ func main() {
 		fmt.Println("Wrong .env.local load")
 	}
 
-	DBName, DBUsername, DBPassword, DBPort, DBHost := os.Getenv("DB"), os.Getenv("DB_USERNAME"), os.Getenv("DB_PASSWORD"), os.Getenv("DB_PORT"), os.Getenv("DB_HOST")
+	DBName, DBUsername, DBPassword, DBPort, DBHost, APPPort := os.Getenv("DB"), os.Getenv("DB_USERNAME"), os.Getenv("DB_PASSWORD"), os.Getenv("DB_PORT"), os.Getenv("DB_HOST"), os.Getenv("APP_PORT")
 
 	dsn := fmt.Sprintf("postgres://%s:%s@%s:%s/%s?sslmode=disable", DBUsername, DBPassword, DBHost, DBPort, DBName)
 
@@ -56,7 +56,7 @@ func main() {
 
 	mux := handler.NewRouter(psqlDB)
 
-	srv.Addr = ":8080"
+	srv.Addr = ":" + APPPort
 	srv.Handler = mux
 	srv.ReadTimeout = 13 * time.Second
 	srv.WriteTimeout = 13 * time.Second
